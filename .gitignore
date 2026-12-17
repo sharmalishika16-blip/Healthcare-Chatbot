@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+convex/_generated
+*.tsbuildinfo
+__pycache__
+.venv
+xray_api/.cache
+.DS_Store
+/freebuff-sites-build/
