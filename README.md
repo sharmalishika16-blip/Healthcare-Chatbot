@@ -1,120 +1,55 @@
 # VitalGuard AI - Healthcare & Disease Prevention
 
-A full-stack health education web app. React + Vite + Tailwind CSS v4 front
-end, Convex backend (database, auth, file storage, actions). The X-ray feature
-uses a local FastAPI service adapted from the `xray-ai` research prototype.
+A web application for basic health education, symptom guidance, reminders, health records, and X-ray image assistance. Built with React, Vite, Tailwind CSS, and Convex, with an optional local FastAPI service for X-ray analysis.
 
 ## Features
 
-- Email/password accounts (Convex Auth). Chats, reminders and records are
-  private to each user.
-- First-visit medical disclaimer modal ("I Understand & Continue") and a full
-  disclaimer in the footer of every page.
-- AI Health Chatbot (`convex/chat.ts`):
-  - Real-time messages, sessions and modes (`general_prevention`,
-    `symptom_check`, `xray_assist`).
-  - Quick-prompt chips, image upload to Convex File Storage.
-  - Calls an LLM with a strict health-education system prompt. It never gives a
-    final diagnosis and never prescribes medicine.
-  - Red-flag detector (`convex/lib/safety.ts`) plus the LLM emergency flag set
-    `isEmergencyFlag` and show a red urgent-care card with a hospital link.
-  - In `xray_assist` mode, the uploaded image URL is sent to `XRAY_API_URL`
-    and the findings are added to the reply.
-- Reminders (medicine, water, vaccination) with add, done toggle, filter and
-  delete.
-- Disease Prevention Tips, Nearby Hospitals & Doctor Consultation (map links
-  and visit preparation), Digital Health Records (notes + file attachments).
+- **User Accounts:** Email/password authentication so chats, reminders, and records stay separated per user.
+- **Health Disclaimer:** A disclaimer prompt on first visit and a note in the footer across pages.
+- **Chat & Modes:** Supports chat sessions with modes like general prevention, symptom guidance, and X-ray assistance, along with quick prompt chips and image uploads.
+- **Urgent Symptom Alerts:** Checks for high-risk symptom keywords and displays an urgent care card with map links when needed.
+- **Reminders:** Add, mark complete, filter, and delete reminders for medicines, water, and vaccinations.
+- **Prevention & Health Records:** General disease prevention tips, nearby hospital map links, doctor visit notes, and personal health record entries with attachments.
+- **X-Ray Assistance (Optional):** Connects to a local FastAPI endpoint to analyze uploaded X-ray images and return model scores.
 
-## Setup
+## Tech Stack
 
-Requirements: Bun, and Python 3.10+ only for the optional X-ray service.
+- **Frontend:** React, Vite, Tailwind CSS, TypeScript
+- **Backend & Storage:** Convex (database, auth, file storage, functions)
+- **Optional X-Ray Service:** Python, FastAPI, TorchXRayVision
 
-1. Install packages:
+## Getting Started
 
+1. **Install dependencies:**
    ```bash
    bun install
-   ```
 
-2. Create the Convex deployment (asks you to sign in in the browser):
-
+2. **Start Convex and the dev server:**
    ```bash
    bunx convex dev
-   ```
-
-   This writes `VITE_CONVEX_URL` to `.env.local` and generates
-   `convex/_generated`. Keep this command running while you develop. In a second
-   terminal, start the app:
-
+    In a second terminal:
    ```bash
    bun run dev
-   ```
 
-   Open the printed URL (http://127.0.0.1:5173).
-
-3. Set an AI key (optional). Without a key, the chatbot gives short pre-written
-   general health education replies and says that no AI provider is set.
-
+3. **Configure API keys(optional):**
+   Set your LLM keys in convex if using live model responses:
    ```bash
-   bunx convex env set OPENAI_API_KEY sk-...
-   # or
-   bunx convex env set OPENROUTER_API_KEY sk-or-...
-   ```
+   bunx convex env set OPENAI_API_KEY your_key_here
 
-   Optional: `bunx convex env set OPENAI_MODEL gpt-4o-mini` (default) or
-   `bunx convex env set OPENROUTER_MODEL openai/gpt-4o-mini`. For OpenAI
-   compatible servers you can also set `OPENAI_BASE_URL`. For OpenRouter you
-   can set `APP_URL` as the referer.
-
-4. X-ray service (optional, for `xray_assist` mode):
-
-   ```bash
+4. **Run the X-ray service(optional):**
+     ```bash
    python -m venv .venv
    # Windows: .venv\Scripts\activate
-   source .venv/bin/activate
+   # Linux/macOS: source .venv/bin/activate
    pip install -r xray_api/requirements.txt
-   bun run xray:api
-   ```
+   bun run xray:api   
+  
+    Then Set the service URL in Convex:
+    ```bash
+    bunx convex env set XRAY_API_URL [http://127.0.0.1:8001](http://127.0.0.1:8001)
 
-   The service listens on http://127.0.0.1:8001. The first analysis downloads
-   the DenseNet121 weights (about 30 MB) and needs torch. Then tell Convex
-   where the service is:
+   
+  Disclaimer
+  This project is for educational and informational purposes only. It does not provide a medical        diagnosis, prescribe medication, or replace a qualified doctor or emergency medical services.     
+  Any X-ray output comes from a research model and must be reviewed by a healthcare professional.
 
-   ```bash
-   bunx convex env set XRAY_API_URL http://127.0.0.1:8001
-   ```
-
-   Optional API key for the service: set `XRAY_API_KEY` in the shell before
-   `bun run xray:api`, and set the same value on Convex with
-   `bunx convex env set XRAY_API_KEY ...`.
-
-   Service endpoints: `GET /health`, `POST /analyze` with JSON
-   `{"image_url": "https://..."}` or multipart form data with a `file` field.
-   Accepted images: PNG or JPG, up to 10 MB, minimum side 128 px, near
-   grayscale. The response contains 18 finding scores with bands, the 4
-   highlighted targets (Pneumonia, Cardiomegaly, Effusion, Pneumothorax), and
-   the disclaimer.
-
-5. Checks:
-
-   ```bash
-   bun run typecheck
-   bun run build
-   ```
-
-## Safety and limits
-
-- Educational use only. The chatbot never gives a definitive diagnosis and
-  never prescribes drugs or doses. It always points users to a qualified
-  doctor.
-- Red-flag symptoms (chest pain, severe breathing difficulty, stroke signs,
-  heavy bleeding, fainting, seizure, severe allergic reaction, overdose,
-  self-harm, fever in a young infant, bleeding in pregnancy and others) always
-  set `isEmergencyFlag`.
-- X-ray scores come from a research prototype (TorchXRayVision DenseNet121
-  `densenet121-res224-all`). They are model outputs, not calibrated
-  probabilities, and not a medical device. A doctor must review every image.
-- If `XRAY_API_URL` is not set, X-ray mode tells the user that the service is
-  not configured.
-- Reminders appear inside the app only. They do not send push notifications.
-- "Nearby hospitals" opens map search links in a new tab. The app does not
-  book appointments or call emergency services.
