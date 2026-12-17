@@ -9,4 +9,3 @@ __pycache__
 .venv
 xray_api/.cache
 .DS_Store
-/freebuff-sites-build/
